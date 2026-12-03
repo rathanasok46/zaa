@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Incoming transmission</title>
+<style>
+:root{box-sizing:border-box;--bg:#07060a;--pink:#ff4d9a;--soft:#ffc2dd;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html,body{height:100%;margin:0;background:var(--bg);overflow:hidden;font-family:ui-monospace,Menlo,Consolas,monospace}
+canvas{position:fixed;inset:0;width:100%;height:100%}
+#ui{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;color:var(--soft)}
+#big{font-size:min(38vw,220px);font-weight:900;color:var(--pink);text-shadow:0 0 30px var(--pink),0 0 80px #ff2a7a;line-height:1}
+#log{max-width:520px;font-size:clamp(15px,4.2vw,20px);line-height:1.7;text-shadow:0 0 12px #000,0 0 6px #000;background:rgba(7,6,10,.55);border-radius:14px;padding:18px 20px;display:none;text-align:left;white-space:pre-wrap}
+#log .hi{color:var(--pink);font-weight:700;text-shadow:0 0 14px var(--pink)}
+#log .xl{display:block;text-align:center;font-size:clamp(26px,8vw,40px);margin:8px 0}
+#btns{margin-top:22px;display:none;gap:14px;position:relative;height:56px;width:min(92vw,420px)}
+button{font:inherit;font-weight:700;border-radius:999px;border:2px solid var(--pink);padding:14px 22px;color:#fff;background:rgba(255,77,154,.18);box-shadow:0 0 22px rgba(255,77,154,.5);cursor:pointer;font-size:16px}
+#yes{position:absolute;left:0;background:var(--pink)}
+#no{position:absolute;right:0;transition:all .15s}
+.cur::after{content:"\2588";animation:b 1s steps(2) infinite;color:var(--pink)}
+@keyframes b{50%{opacity:0}}
+.fx{position:fixed;font-size:26px;pointer-events:none;animation:up 2.4s ease-out forwards}
+@keyframes up{to{transform:translateY(-110vh) rotate(25deg);opacity:0}}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="ui"><div id="big">3</div><div id="log"></div><div id="btns"><button id="yes">YES</button><button id="no">no</button></div></div>
+<script>
+const FROM = ""; // put your name here, e.g. "Anas"
+const cv=document.getElementById('c'),x=cv.getContext('2d');
+let W,H,cols,drops,fs=18,chars="ZA\u2665LOVEZA10";
+function size(){W=cv.width=innerWidth;H=cv.height=innerHeight;cols=Math.floor(W/fs);drops=Array.from({length:cols},()=>Math.random()*-40)}
+size();addEventListener('resize',size);
+let speed=1;
+setInterval(()=>{
+  x.fillStyle='rgba(7,6,10,.14)';x.fillRect(0,0,W,H);
+  x.font='bold '+fs+'px monospace';
+  for(let i=0;i<cols;i++){
+    const ch=chars[Math.floor(Math.random()*chars.length)];
+    const y=drops[i]*fs;
+    x.fillStyle=Math.random()>.97?'#fff':(Math.random()>.5?'#ff4d9a':'#c2186b');
+    x.fillText(ch,i*fs,y);
+    if(y>H&&Math.random()>.975)drops[i]=0;
+    drops[i]+=speed;
+  }
+},45);
+const $=id=>document.getElementById(id),sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const log=$('log');
+async function type(t,cls){
+  const s=document.createElement('span');if(cls)s.className=cls;log.appendChild(s);
+  for(const c of t){s.textContent+=c;await sleep(c==='.'||c===','?170:32)}
+}
+async function run(){
+  for(const n of [3,2,1]){$('big').textContent=n;speed=1+(3-n)*.6;await sleep(1000)}
+  speed=1;$('big').style.display='none';log.style.display='block';log.classList.add('cur');
+  await type("> incoming transmission...\n");await sleep(500);
+  await type("> sender: a very nervous human\n");
+  await type("> target: ");await type("Za\n","hi");await sleep(500);
+  await type("> scanning heart...... ");await sleep(400);await type("found.\n\n");await sleep(500);
+  await type("I tried every way to play it cool.\nTurns out you're the one bug I never want to fix.\n\n");await sleep(600);
+  await type("So no code, no encryption, just the truth:\n\n");await sleep(700);
+  await type("I like you, Za.\n","hi xl");await sleep(600);
+  await type("Not a little. Not 'maybe'. A lot.\n\n");await sleep(600);
+  await type("Be mine?\n","hi xl");
+  if(FROM){await sleep(300);await type("\u2014 "+FROM+"\n")}
+  $('btns').style.display='block';
+}
+function burst(){
+  for(let i=0;i<40;i++){const e=document.createElement('div');e.className='fx';e.textContent=['\u{1F495}','\u{1F496}','\u2665','\u2728'][i%4];
+  e.style.left=Math.random()*100+'vw';e.style.top=(70+Math.random()*30)+'vh';e.style.animationDelay=Math.random()*.8+'s';document.body.appendChild(e);setTimeout(()=>e.remove(),3500)}
+}
+$('yes').onclick=async()=>{
+  $('btns').style.display='none';log.classList.remove('cur');log.innerHTML='';speed=2.5;burst();
+  await type("ACCESS GRANTED.\n","hi xl");
+  await type("You just made my whole year, Za.\nScreenshot this and send it back to me \u{1F495}\n");
+  setInterval(burst,2500);
+};
+const no=$('no');
+function dodge(e){e.preventDefault();no.style.right='auto';no.style.left=Math.random()*70+'%';no.style.top=(Math.random()*160-80)+'px'}
+no.addEventListener('mouseover',dodge);no.addEventListener('touchstart',dodge);no.onclick=dodge;
+run();
+</script>
+</body>
+</html>
