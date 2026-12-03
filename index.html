@@ -1,14 +1,14 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="km">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Incoming transmission</title>
+<title>For Za</title>
 <style>
 :root{box-sizing:border-box;--bg:#07060a;--pink:#ff4d9a;--soft:#ffc2dd;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-html,body{height:100%;margin:0;background:var(--bg);overflow:hidden;font-family:ui-monospace,Menlo,Consolas,monospace}
+html,body{height:100%;margin:0;background:var(--bg);overflow:hidden;font-family:'Noto Sans Khmer','Khmer OS Battambang','Khmer Sangam MN','Leelawadee UI',ui-monospace,sans-serif}
 canvas{position:fixed;inset:0;width:100%;height:100%}
-#ui{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;color:var(--soft)}
+#ui{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:safe center;overflow-y:auto;text-align:center;padding:24px 24px 90px;box-sizing:border-box;color:var(--soft)}
 #big{font-size:min(38vw,220px);font-weight:900;color:var(--pink);text-shadow:0 0 30px var(--pink),0 0 80px #ff2a7a;line-height:1}
 #log{max-width:520px;font-size:clamp(15px,4.2vw,20px);line-height:1.7;text-shadow:0 0 12px #000,0 0 6px #000;background:rgba(7,6,10,.55);border-radius:14px;padding:18px 20px;display:none;text-align:left;white-space:pre-wrap}
 #log .hi{color:var(--pink);font-weight:700;text-shadow:0 0 14px var(--pink)}
@@ -25,9 +25,21 @@ button{font:inherit;font-weight:700;border-radius:999px;border:2px solid var(--p
 </head>
 <body>
 <canvas id="c"></canvas>
-<div id="ui"><div id="big">3</div><div id="log"></div><div id="btns"><button id="yes">YES</button><button id="no">no</button></div></div>
+<div id="ui">
+  <div id="pick">
+    <div style="margin-bottom:16px;font-size:18px">Choose language · ជ្រើសរើសភាសា</div>
+    <button data-l="km">ខ្មែរ</button> 
+    <button data-l="en">English</button>
+  </div>
+  <div id="big" style="display:none">3</div>
+  <div id="log"></div>
+  <div id="btns">
+    <button id="yes">ព្រម</button>
+    <button id="no">ទេ</button>
+  </div>
+</div>
 <script>
-const FROM = ""; // put your name here, e.g. "Anas"
+const FROM = "Rathanasok"; // ឈ្មោះរបស់អ្នកនឹងបង្ហាញនៅខាងក្រោម
 const cv=document.getElementById('c'),x=cv.getContext('2d');
 let W,H,cols,drops,fs=18,chars="ZA\u2665LOVEZA10";
 function size(){W=cv.width=innerWidth;H=cv.height=innerHeight;cols=Math.floor(W/fs);drops=Array.from({length:cols},()=>Math.random()*-40)}
@@ -47,22 +59,56 @@ setInterval(()=>{
 },45);
 const $=id=>document.getElementById(id),sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const log=$('log');
+const seg=t=>window.Intl&&Intl.Segmenter?[...new Intl.Segmenter('km',{granularity:'grapheme'}).segment(t)].map(g=>g.segment):Array.from(t);
 async function type(t,cls){
   const s=document.createElement('span');if(cls)s.className=cls;log.appendChild(s);
-  for(const c of t){s.textContent+=c;await sleep(c==='.'||c===','?170:32)}
+  for(const c of seg(t)){s.textContent+=c;await sleep(c==='.'||c===','||c==='\u17D4'?170:45)}
 }
+const T={
+  km:{
+    yes:"ព្រម",
+    no:"ទេ",
+    lines:[
+      ["> មានសារចូលមកដល់...\n",0,500],
+      ["> អ្នកផ្ញើ៖ មនុស្សម្នាក់ដែលភ័យណាស់\n",0,0],
+      ["> អ្នកទទួល៖ ",0,0],["Za\n","hi",500],
+      ["> កំពុងស្វែងរកបេះដូង...... ",0,400],["រកឃើញហើយ។\n\n",0,500],
+      ["បងបានព្យាយាមលាក់អារម្មណ៍របស់បង។\nតែបងលាក់មិនបានទៀតទេ។\n\n",0,600],
+      ["យើងស្គាល់គ្នាមិនទាន់ដល់មួយឆ្នាំផង\nតែអូនជាមនុស្សដែលបងចង់ជួបជាងគេរាល់ថ្ងៃ។\n\n",0,700],
+      ["ដូច្នេះបងសុំនិយាយត្រង់ៗ៖\n\n",0,700],
+      ["បងស្រលាញ់អូន Za។\n","hi xl",600],
+      ["មិនមែនបន្តិចបន្តួចទេ គឺស្រលាញ់ច្រើនណាស់។\n\n",0,600],
+      ["អូនព្រមធ្វើជាសង្សារបងទេ?\n","hi xl",0]
+    ],
+    ok:"ដោះសោរួចរាល់!\n",
+    ok2:"អូនធ្វើឱ្យបងសប្បាយចិត្តបំផុតក្នុងឆ្នាំនេះ Za។\nសូមថតអេក្រង់ ហើយផ្ញើមកបងវិញផង \u{1F495}\n"
+  },
+  en:{
+    yes:"Yes",
+    no:"No",
+    lines:[
+      ["> Incoming message...\n",0,500],
+      ["> Sender: Someone who is very nervous\n",0,0],
+      ["> Recipient: ",0,0],["Za\n","hi",500],
+      ["> Searching for a heart...... ",0,400],["Found it.\n\n",0,500],
+      ["I tried to hide my feelings.\nBut I can't hide them anymore.\n\n",0,600],
+      ["We haven't even known each other for a year yet,\nbut you're the person I want to see the most every day.\n\n",0,700],
+      ["So let me be honest:\n\n",0,700],
+      ["I love you, Za.\n","hi xl",600],
+      ["Not just a little bit, I love you so much.\n\n",0,600],
+      ["Will you be my girlfriend?\n","hi xl",0]
+    ],
+    ok:"Unlocked!\n",
+    ok2:"You made me the happiest person this year, Za.\nPlease take a screenshot and send it back to me \u{1F495}\n"
+  }
+};
+let L='km';
 async function run(){
+  const t=T[L];$('yes').textContent=t.yes;$('no').textContent=t.no;document.documentElement.lang=L;
+  $('pick').style.display='none';$('big').style.display='block';
   for(const n of [3,2,1]){$('big').textContent=n;speed=1+(3-n)*.6;await sleep(1000)}
   speed=1;$('big').style.display='none';log.style.display='block';log.classList.add('cur');
-  await type("> incoming transmission...\n");await sleep(500);
-  await type("> sender: a very nervous human\n");
-  await type("> target: ");await type("Za\n","hi");await sleep(500);
-  await type("> scanning heart...... ");await sleep(400);await type("found.\n\n");await sleep(500);
-  await type("I tried every way to play it cool.\nTurns out you're the one bug I never want to fix.\n\n");await sleep(600);
-  await type("So no code, no encryption, just the truth:\n\n");await sleep(700);
-  await type("I like you, Za.\n","hi xl");await sleep(600);
-  await type("Not a little. Not 'maybe'. A lot.\n\n");await sleep(600);
-  await type("Be mine?\n","hi xl");
+  for(const [x,c,p] of t.lines){await type(x,c||undefined);if(p)await sleep(p)}
   if(FROM){await sleep(300);await type("\u2014 "+FROM+"\n")}
   $('btns').style.display='block';
 }
@@ -72,14 +118,13 @@ function burst(){
 }
 $('yes').onclick=async()=>{
   $('btns').style.display='none';log.classList.remove('cur');log.innerHTML='';speed=2.5;burst();
-  await type("ACCESS GRANTED.\n","hi xl");
-  await type("You just made my whole year, Za.\nScreenshot this and send it back to me \u{1F495}\n");
+  await type(T[L].ok,"hi xl");await type(T[L].ok2);
   setInterval(burst,2500);
 };
 const no=$('no');
 function dodge(e){e.preventDefault();no.style.right='auto';no.style.left=Math.random()*70+'%';no.style.top=(Math.random()*160-80)+'px'}
 no.addEventListener('mouseover',dodge);no.addEventListener('touchstart',dodge);no.onclick=dodge;
-run();
+document.querySelectorAll('#pick button').forEach(b=>b.onclick=()=>{L=b.dataset.l;run()});
 </script>
 </body>
 </html>
